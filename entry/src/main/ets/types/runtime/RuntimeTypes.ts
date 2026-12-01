@@ -60,6 +60,9 @@ export interface RuntimePeerConnInfo {
   peerId?: number
   features?: string[]
   tunnelType?: string
+  transportProfile?: string
+  qualityRttUs?: number
+  qualityLossRate?: number
   localAddr?: string
   remoteAddr?: string
   resolvedRemoteAddr?: string
@@ -75,6 +78,8 @@ export interface RuntimePeerConnInfo {
 export interface RuntimePeerInfo {
   peerId: number
   defaultConnId?: string
+  standbyConnId?: string
+  selectionReason?: string
   directlyConnectedConns?: string[]
   conns: RuntimePeerConnInfo[]
 }

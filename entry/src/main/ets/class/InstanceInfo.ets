@@ -62,6 +62,9 @@ export class PeerInfo {
   @Trace hostname: string
   @Trace cost: number
   @Trace protocol: Protocol[] = []
+  @Trace transportProfile: string = ''
+  @Trace standbyTransport: string = ''
+  @Trace selectionReason: string = ''
   @Trace latency_us: number = -1
   @Trace loss: number = 0
   @Trace byte_rate: number = 0
@@ -117,6 +120,9 @@ export class PeerInfo {
     this.ip = newInfo.ip
     this.latency_us = newInfo.latency_us
     this.protocol = newInfo.protocol
+    this.transportProfile = newInfo.transportProfile
+    this.standbyTransport = newInfo.standbyTransport
+    this.selectionReason = newInfo.selectionReason
     this.loss = newInfo.loss
     this.resolvedRemoteAddr = newInfo.resolvedRemoteAddr
     if (includeTraffic) {
@@ -170,8 +176,11 @@ export class InstanceInfo {
         resolvedRemoteAddr = primaryConn.resolvedRemoteAddr
       }
     }
-    peerInfo.latency_us = latency_us
-    peerInfo.loss = loss
+    peerInfo.transportProfile = primaryConn?.transportProfile ?? ''
+    peerInfo.standbyTransport = peerConns.find((conn) => conn.connId === peer?.standbyConnId)?.tunnelType ?? ''
+    peerInfo.selectionReason = peer?.selectionReason ?? ''
+    peerInfo.latency_us = primaryConn?.qualityRttUs ?? primaryConn?.stats?.latencyUs ?? latency_us
+    peerInfo.loss = primaryConn?.qualityLossRate ?? primaryConn?.lossRate ?? loss
     peerInfo.protocol = protocols
     peerInfo.resolvedRemoteAddr = resolvedRemoteAddr
     peerInfo.last_bytes = bytes
@@ -275,8 +284,11 @@ export class InstanceInfo {
             resolvedRemoteAddr = primaryConn.resolvedRemoteAddr
           }
         }
-        peerInfo.latency_us = latency_us
-        peerInfo.loss = loss
+        peerInfo.transportProfile = primaryConn?.transportProfile ?? ''
+        peerInfo.standbyTransport = peerConns.find((conn) => conn.connId === peer?.standbyConnId)?.tunnelType ?? ''
+        peerInfo.selectionReason = peer?.selectionReason ?? ''
+        peerInfo.latency_us = primaryConn?.qualityRttUs ?? primaryConn?.stats?.latencyUs ?? latency_us
+        peerInfo.loss = primaryConn?.qualityLossRate ?? primaryConn?.lossRate ?? loss
         peerInfo.protocol = protocols
         peerInfo.resolvedRemoteAddr = resolvedRemoteAddr
         peerInfo.last_bytes = bytes

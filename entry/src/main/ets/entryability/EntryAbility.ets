@@ -91,6 +91,13 @@ function delay(milliseconds: number): Promise<void> {
 }
 
 @LogLocate("EntryAbility")
+interface TransportHooks {
+  networkPathChanged?: () => void
+  setApplicationStateDir?: (dir: string) => void
+}
+
+const transportHooks = easytier as Object as TransportHooks
+
 export default class EntryAbility extends UIAbility {
   private entryVpnService: EntryVpnConnectionService | undefined = undefined
   private entryKernelSocketService: EntryKernelSocketService | undefined = undefined
@@ -741,7 +748,13 @@ export default class EntryAbility extends UIAbility {
     startupMark('ability.logManager.init')
     // 主进程运行时持有 Core、TUN 与物理网络重启事务；子进程模式下内核宿主在扩展进程，
     // 该进程不参与看护（由 EasyTierAbility 自己的 watchdog 负责）。
+    transportHooks.setApplicationStateDir?.(this.context.cacheDir)
     this.networkWatchdog = new NetworkChangeWatchdog({
+      onPathChanged: (): boolean => {
+        if (!transportHooks.networkPathChanged) { return false }
+        transportHooks.networkPathChanged()
+        return true
+      },
       logTarget: this,
       getRunningIds: () => {
         if (AppManager.uiState.ext_mode) {

@@ -325,6 +325,15 @@ export struct StatusPage {
               .margin({ left: 5 })
           })
 
+          if (peer.transportProfile.length > 0 && !peer.protocol.some((p: Protocol) => p.toString() === peer.transportProfile)) {
+            Text(peer.transportProfile).fontSize(10)
+          }
+          if (peer.standbyTransport.length > 0) {
+            Text('备用 ' + peer.standbyTransport.toUpperCase()).fontSize(10)
+          }
+          if (peer.selectionReason.length > 0) {
+            Text(peer.selectionReason).fontSize(10)
+          }
           if (peer.resolvedRemoteAddr.length > 0) {
             Text(peer.resolvedRemoteAddr)
               .fontSize(10)

@@ -118,6 +118,7 @@ export interface NetworkChangeWatchdogOptions {
   getRunningIds: () => string[]
   /** 执行内核级软重启 */
   restartInstances: (ids: string[]) => Promise<NetworkRestartResult>
+  onPathChanged?: () => boolean
 }
 
 export class NetworkChangeWatchdog {
@@ -152,6 +153,7 @@ export class NetworkChangeWatchdog {
           this.lostSinceLast = true
           this.currentNetId = -1
           Logger.info(`default net lost netId=${netHandle.netId}`, this.options.logTarget)
+          this.options.onPathChanged?.()
         }
       })
       this.netConnection.register((error: BusinessError) => {
@@ -220,7 +222,9 @@ export class NetworkChangeWatchdog {
       return
     }
     Logger.info(`default net switched to netId=${netId}`, this.options.logTarget)
-    this.performRestart(`default net switched to ${netId}`)
+    if (!this.options.onPathChanged?.()) {
+      this.performRestart(`default net switched to ${netId}`)
+    }
   }
 
   private performRestart(reason: string): void {

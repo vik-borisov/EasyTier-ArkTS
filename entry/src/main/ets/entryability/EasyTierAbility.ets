@@ -69,6 +69,13 @@ function vpnLifecycleError(message: string): void {
 
 vpnLifecycleInfo('module loaded')
 
+interface TransportHooks {
+  networkPathChanged?: () => void
+  setApplicationStateDir?: (dir: string) => void
+}
+
+const transportHooks = easytier as Object as TransportHooks
+
 export default class EasyTierAbility extends VpnExtensionAbility {
   private bridgeServer: VpnBridgeServer = new VpnBridgeServer('EasyTierAbility',
     (command: VpnRuntimeCommandData) => {
@@ -214,7 +221,13 @@ export default class EasyTierAbility extends VpnExtensionAbility {
     if (this.networkWatchdog) {
       return
     }
+    transportHooks.setApplicationStateDir?.(this.context.cacheDir)
     this.networkWatchdog = new NetworkChangeWatchdog({
+      onPathChanged: (): boolean => {
+        if (!transportHooks.networkPathChanged) { return false }
+        transportHooks.networkPathChanged()
+        return true
+      },
       logTarget: 'EasyTierAbility',
       getRunningIds: () => {
         if (this.currentInstanceId.length === 0 || this.runtimeState !== 'running') {

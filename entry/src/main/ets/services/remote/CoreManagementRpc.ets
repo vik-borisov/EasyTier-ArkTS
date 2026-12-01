@@ -97,6 +97,9 @@ interface CorePeerConnInfo {
   peer_id?: number
   features?: string[]
   tunnel?: CoreTunnelInfo
+  transport_profile?: string
+  quality_rtt_us?: number | string
+  quality_loss_rate?: number
   stats?: CorePeerConnStats
   loss_rate?: number | string
   is_client?: boolean
@@ -110,6 +113,8 @@ interface CorePeerInfo {
   peer_id?: number
   conns?: CorePeerConnInfo[]
   default_conn_id?: CoreUuid
+  standby_conn_id?: string
+  selection_reason?: string
   directly_connected_conns?: CoreUuid[]
 }
 
@@ -270,6 +275,9 @@ function mapPeerConnection(connection: CorePeerConnInfo): RuntimePeerConnInfo {
     peerId: connection.peer_id,
     features: connection.features ?? [],
     tunnelType: connection.tunnel?.tunnel_type,
+    transportProfile: connection.transport_profile,
+    qualityRttUs: connection.quality_rtt_us === undefined ? undefined : Number(connection.quality_rtt_us),
+    qualityLossRate: connection.quality_loss_rate,
     localAddr: connection.tunnel?.local_addr?.url,
     remoteAddr: connection.tunnel?.remote_addr?.url,
     resolvedRemoteAddr: connection.tunnel?.resolved_remote_addr?.url,
@@ -287,6 +295,8 @@ function mapPeer(peer: CorePeerInfo): RuntimePeerInfo {
   return {
     peerId: peer.peer_id ?? 0,
     defaultConnId: peer.default_conn_id ? coreUuidToString(peer.default_conn_id) : undefined,
+    standbyConnId: peer.standby_conn_id,
+    selectionReason: peer.selection_reason,
     directlyConnectedConns: (peer.directly_connected_conns ?? []).map((id: CoreUuid) => coreUuidToString(id)),
     conns: (peer.conns ?? []).map((connection: CorePeerConnInfo) => mapPeerConnection(connection))
   }

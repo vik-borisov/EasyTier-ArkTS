@@ -192,6 +192,9 @@ export enum Protocol {
   WSS = "wss",
   WSS6 = "wss6",
   WG = "wg",
+  AWG = "awg",
+  TCP_TLS = "tcp+tls",
+  UDP_QUIC = "udp+quic",
   WG6 = "wg6",
   HTTP = "http",
   HTTPS = "https",
@@ -202,7 +205,7 @@ export enum Protocol {
 }
 
 export const peerProtocols: Protocol[] = [Protocol.TCP, Protocol.UDP, Protocol.QUIC, Protocol.WS, Protocol.WSS,
-  Protocol.WG, Protocol.HTTP, Protocol.HTTPS, Protocol.RING, Protocol.SRV, Protocol.TXT]
+  Protocol.WG, Protocol.AWG, Protocol.TCP_TLS, Protocol.UDP_QUIC, Protocol.HTTP, Protocol.HTTPS, Protocol.RING, Protocol.SRV, Protocol.TXT]
 
 export const protocols: Protocol[] = [...peerProtocols]
 
@@ -233,6 +236,9 @@ export function convertToProtocol(input: string): Protocol {
       return Protocol.WSS;
     case "wss6":
       return Protocol.WSS6;
+    case "awg": return Protocol.AWG
+    case "tcp+tls": return Protocol.TCP_TLS
+    case "udp+quic": return Protocol.UDP_QUIC
     case "wg":
       return Protocol.WG;
     case "wg6":
